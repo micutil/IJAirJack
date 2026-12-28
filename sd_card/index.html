@@ -428,10 +428,16 @@ function handleKeyAction(code, isRepeat) {
     else if (cy < SH - 1 && wrapped[cy + 1]) { cy++; cx = 0; }
     renderScreen();
   } else if (code === 30) { // Up
-    if (cy > 0) cy--;
+    if (cy > 0) {
+      cy--;
+      cx = Math.min(cx, getLineEndX(cy));
+    }
     renderScreen();
   } else if (code === 31) { // Down
-    if (cy < SH - 1) cy++;
+    if (cy < SH - 1) {
+      cy++;
+      cx = Math.min(cx, getLineEndX(cy));
+    }
     renderScreen();
   } else if (code === 8 || code === 127) { // BS / DEL
     editorBackspace();
