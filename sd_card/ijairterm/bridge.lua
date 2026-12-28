@@ -135,6 +135,8 @@ local function push_rx_byte(b)
   u8_write(ADDR_RX_W, rx_w)
 end
 
+local mj_rx_queue = {}
+
 local function drain_rx_only()
   local chunks = {}
   for i = 1, 256 do
@@ -152,6 +154,7 @@ local function drain_rx_only()
     end
     rx_w = (rx_w + n) % RX_SIZE
     u8_write(ADDR_RX_W, rx_w)
+    mj_rx_queue[#mj_rx_queue + 1] = data
     return data
   end
   return nil
@@ -328,7 +331,7 @@ local function mj_handle_command(line)
     end
     local content = f:read("*a") or ""
     f:close()
-    uart_send_str("NEW\n", 8, 45)
+    uart_send_str("NEW\n", 8, 180)
     mj_reply_raw(content)
     mj_reply_comment("DONE")
   elseif string.match(up, "^SD?DEL%s+") or string.match(up, "^SD?DELETE%s+") or string.match(up, "^DELETE%s+") then
@@ -509,16 +512,29 @@ local function feed_mj_byte(b)
   end
 end
 
+local function flush_mj_rx()
+  while #mj_rx_queue > 0 do
+    local q = mj_rx_queue
+    mj_rx_queue = {}
+    for i = 1, #q do
+      local chunk = q[i]
+      if chunk then
+        for j = 1, #chunk do
+          feed_mj_byte(string.byte(chunk, j))
+        end
+      end
+    end
+  end
+end
+
 while true do
   local did_work = false
 
   -- 1. Drain UART RX -> RX ring buffer & feed MicJack-FA line parser
   local rx_data = drain_rx_only()
-  if rx_data then
+  if rx_data or #mj_rx_queue > 0 then
     did_work = true
-    for i = 1, #rx_data do
-      feed_mj_byte(string.byte(rx_data, i))
-    end
+    flush_mj_rx()
   end
 
   -- 2. Drain TX ring buffer -> UART TX
@@ -534,15 +550,13 @@ while true do
         fa.serial("write", c)
         local loops = (c == 10 or c == 13) and 15 or 4
         for w = 1, loops do
-          local d = drain_rx_only()
-          if d then
-            for k = 1, #d do feed_mj_byte(string.byte(d, k)) end
-          end
+          drain_rx_only()
           sleep(2)
         end
       end
       tx_r = (tx_r + #chunk) % TX_SIZE
       u8_write(ADDR_TX_R, tx_r)
+      flush_mj_rx()
     end
   end
 
