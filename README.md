@@ -21,6 +21,14 @@
 
 ---
 
+## 画面イメージ（操作例）
+
+<p align="center">
+  <img src="images/preview.png" alt="IJAirJack 画面イメージ（MJ FILES / MJ LOAD / LIST）" width="520" />
+</p>
+
+---
+
 ## MicJack 互換コマンド一覧（`bridge.lua` 内蔵）
 
 | コマンド | 動作 |
