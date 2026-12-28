@@ -45,6 +45,24 @@
 
 ---
 
+## `MJ PROXY`（HTTPS 中継プロキシ）のアイデアと使い方
+
+FlashAir 単体ではモダンな HTTPS（TLS 1.2/1.3）サイトへ直接接続できないため、**同じ Wi-Fi 上のパソコン（Mac / Windows / Linux）を軽量な HTTPS→HTTP 中継役にする** 仕組みを用意しています（`proxy/ijairjack_proxy.py`）。
+
+### 特長（自動登録で手間いらず）
+- **IP 自動検出＆自動登録**：`ijairjack_proxy.py` を起動すると、パソコンのローカル IP を自動取得し、FlashAir 内の `/ijairterm/proxy.txt` へ自動で登録します。
+- **コマンドの自動利用**：IchigoJam 側で毎回 `?"MJ PROXY <IP>:8080"` を打つ必要はなく、そのまま `?"MJ GKP 2265"` や `?"MJ GETS https://..."` を実行できます。
+- **受動動作で軽快**：プロキシは IchigoJam からリクエストが来たときだけ動くため、普段の操作を重くすることはありません。
+
+### 起動方法（パソコン側）
+```bash
+python3 proxy/ijairjack_proxy.py
+```
+- 起動後、IchigoJam から `?"MJ GKP 2265"` や `?"MJ GETS example.com"` を実行できます（※FlashAir を `APPMODE=5` 等で同じ Wi-Fi ルーターに繋いでいる場合）。
+- 手動でプロキシを指定したい場合は `?"MJ PROXY <パソコンのIP>:8080"` を実行してください。
+
+---
+
 ## ハードウェア配線（`Airio RP` / SD 変換基板）
 
 <p align="center">
