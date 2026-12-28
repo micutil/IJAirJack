@@ -193,9 +193,9 @@ end
 local function mj_reply_raw(text)
   local norm = string.gsub(text or "", "\r\n", "\n")
   norm = string.gsub(norm, "\r", "\n")
-  uart_send_str(norm, 8, 55)
+  uart_send_str(norm, 10, 95)
   if string.sub(norm, -1) ~= "\n" then
-    uart_send_str("\n", 8, 55)
+    uart_send_str("\n", 10, 95)
   end
 end
 
