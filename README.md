@@ -49,7 +49,9 @@
 | `?"MJ APS"` / `?"MJ LIP"` / `?"MJ MAC"` / `?"MJ SSID"` | 接続モード・ホスト名・MAC アドレス・SSID を表示 |
 | `?"MJ VER"` / `?"MJ MJVER"` | `IJAirJack` バージョン情報を表示 |
 
-> ⚠️ **注意**: FlashAir W-04 の `fa.request` は **HTTP** のみ対応しており、モダンな HTTPS（TLS 1.2/1.3）サイトへの直接接続には対応していません。
+> ⚠️ **注意**:
+> - FlashAir W-04 の `fa.request` は **HTTP** のみ対応しており、モダンな HTTPS（TLS 1.2/1.3）サイトへの直接接続には対応していません。
+> - `?"MJ SDSAVE"` / `?"MJ SDLOAD"` と `?"MJ SAVE"` / `?"MJ LOAD"` は同じ動作（エイリアス）です（`?"MJ DIR"` / `?"MJ FILES"`、`?"MJ DELETE"` / `?"MJ SDDELETE"` も同様です）。
 
 ---
 
